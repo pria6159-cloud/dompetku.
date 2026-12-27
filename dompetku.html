@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetKu — Kelola Uang</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#758097;--line:#e8ebf2;--green:#159b72;--red:#e45c69;--blue:#5268df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#172d54,#405bd0);color:white;padding:26px max(20px,calc((100% - 1100px)/2)) 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:22px;font-weight:800;letter-spacing:.3px}.brand span{color:#8de3c2}.top small{opacity:.8}
+main{max-width:1100px;margin:-48px auto 50px;padding:0 18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 25px #1a2a5010}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:9px}.metric .symbol{font-size:20px;margin-right:6px}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.section{margin-top:18px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}.section-head h2{font-size:18px;margin:0}
+.content{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.field{margin:12px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--blue)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:700}.primary{background:var(--blue);color:white}.soft{background:#eef0ff;color:var(--blue)}.danger{background:#fff0f1;color:var(--red)}.full{width:100%}
+.tabs{display:flex;gap:7px}.tabs button{background:#f0f2f8;color:var(--muted);padding:8px 12px}.tabs button.active{background:#e9edff;color:var(--blue)}
+.tx{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.emoji{width:40px;height:40px;border-radius:12px;background:#f0f2fa;display:grid;place-items:center;font-size:19px}
+.tx-info{flex:1;min-width:0}.tx-info b{display:block}.tx-info small{color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.tx-actions{display:flex;gap:5px;margin-left:5px}.tx-actions button{padding:6px 8px;font-size:12px}
+.bar{height:10px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{height:100%;display:block;background:var(--green);border-radius:20px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.filter{max-width:170px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.content{grid-template-columns:1fr}.metric strong{font-size:23px}.top{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}.filter{max-width:none;width:100%}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">Dompet<span>Ku.</span></div><small>Atur uangmu, capai tujuanmu.</small></div><small id="today"></small></div></header>
+<main>
+<div class="grid">
+ <div class="card metric"><small>Saldo saat ini</small><strong id="balance">Rp0</strong></div>
+ <div class="card metric"><small>Total pemasukan</small><strong class="green" id="income">Rp0</strong></div>
+ <div class="card metric"><small>Total pengeluaran</small><strong class="red" id="expense">Rp0</strong></div>
+</div>
+<div class="content section">
+ <section class="card"><div class="section-head"><h2 id="formTitle">＋ Tambah transaksi</h2><span class="muted">Catat uang masuk/keluar</span></div>
+ <form id="txForm">
+  <div class="tabs"><button type="button" class="active" data-type="expense">Pengeluaran</button><button type="button" data-type="income">Pemasukan</button></div>
+  <div class="field"><label>Nama transaksi</label><input id="name" placeholder="Contoh: Uang jajan, gaji..." required maxlength="60"></div>
+  <div class="row"><div class="field"><label>Jumlah (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="50000" required></div>
+  <div class="field"><label>Kategori</label><select id="category"><option>Makanan</option><option>Transportasi</option><option>Belanja</option><option>Pendidikan</option><option>Tagihan</option><option>Hiburan</option><option>Gaji</option><option>Hadiah</option><option>Lainnya</option></select></div></div>
+  <div class="field"><label>Tanggal</label><input id="date" type="date" required></div>
+  <button class="primary full" id="saveBtn">Simpan transaksi</button><button type="button" class="soft full" id="cancelEdit" style="display:none;margin-top:8px">Batal edit</button>
+ </form></section>
+ <section class="card"><div class="section-head"><h2>🎯 Anggaran bulanan</h2><span class="muted">Batas pengeluaran</span></div>
+  <div class="field"><label>Anggaran bulan ini (Rp)</label><input id="budget" type="number" min="0" placeholder="Contoh: 1000000"></div>
+  <div class="section-head"><b id="budgetUsed">Rp0 terpakai</b><small class="muted" id="budgetPercent">Belum diatur</small></div>
+  <div class="bar"><span id="budgetBar" style="width:0%"></span></div><small class="muted" id="budgetNote">Atur anggaran untuk memantau pengeluaranmu.</small>
+ </section>
+</div>
+<section class="card section"><div class="section-head"><h2>Riwayat transaksi</h2><select class="filter" id="filter"><option value="all">Semua transaksi</option><option value="income">Pemasukan saja</option><option value="expense">Pengeluaran saja</option></select></div><div id="transactions"></div></section>
+<footer>DompetKu menyimpan data di browser perangkat ini. Ekspor cadangan secara berkala.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+let items=JSON.parse(localStorage.getItem('dompetku_items')||'[]'), type='expense', editing=null;
+const today=new Date().toISOString().slice(0,10); $('date').value=today;
+$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('budget').value=localStorage.getItem('dompetku_budget')||'';
+function persist(){localStorage.setItem('dompetku_items',JSON.stringify(items));render()}
+function totals(){let inc=items.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0), exp=items.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);return {inc,exp}}
+function render(){
+ const {inc,exp}=totals();$('balance').textContent=money(inc-exp);$('income').textContent=money(inc);$('expense').textContent=money(exp);
+ const month=today.slice(0,7), spent=items.filter(x=>x.type==='expense'&&x.date.slice(0,7)===month).reduce((a,x)=>a+x.amount,0), budget=Number($('budget').value)||0;
+ $('budgetUsed').textContent=money(spent)+' terpakai';$('budgetPercent').textContent=budget?Math.round(spent/budget*100)+'% dari anggaran':'Belum diatur';
+ $('budgetBar').style.width=budget?Math.min(100,spent/budget*100)+'%':'0%';$('budgetBar').style.background=budget&&spent>budget?'var(--red)':'var(--green)';
+ $('budgetNote').textContent=budget?(spent>budget?'Anggaran terlampaui '+money(spent-budget):'Sisa anggaran '+money(budget-spent)):'Atur anggaran untuk memantau pengeluaranmu.';
+ const filtered=[...items].filter(x=>$('filter').value==='all'||x.type===$('filter').value).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('transactions').innerHTML=filtered.length?filtered.map(x=>`<div class="tx"><div class="emoji">${x.type==='income'?'💰':'🧾'}</div><div class="tx-info"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.category)} · ${new Date(x.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</small></div><div class="amount ${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'}${money(x.amount)}</div><div class="tx-actions"><button class="soft" onclick="editItem(${x.id})">Edit</button><button class="danger" onclick="deleteItem(${x.id})">Hapus</button></div></div>`).join(''):'<div class="empty">Belum ada transaksi. Yuk, catat transaksi pertamamu!</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(z=>z.classList.toggle('active',z===b));$('category').value=type==='income'?'Gaji':'Makanan'});
+$('txForm').onsubmit=e=>{e.preventDefault();let obj={id:editing??Date.now(),type,name:$('name').value.trim(),amount:Number($('amount').value),category:$('category').value,date:$('date').value};if(!obj.name||obj.amount<=0)return;if(editing!==null)items=items.map(x=>x.id===editing?obj:x);else items.push(obj);resetForm();persist()};
+function resetForm(){$('txForm').reset();$('date').value=today;editing=null;$('formTitle').textContent='＋ Tambah transaksi';$('saveBtn').textContent='Simpan transaksi';$('cancelEdit').style.display='none';type='expense';document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type==='expense'))}
+window.editItem=id=>{let x=items.find(z=>z.id===id);if(!x)return;editing=id;type=x.type;$('name').value=x.name;$('amount').value=x.amount;$('category').value=x.category;$('date').value=x.date;document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));$('formTitle').textContent='✎ Edit transaksi';$('saveBtn').textContent='Simpan perubahan';$('cancelEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteItem=id=>{if(confirm('Hapus transaksi ini?')){items=items.filter(x=>x.id!==id);persist()}};
+$('cancelEdit').onclick=resetForm;$('filter').onchange=render;$('budget').oninput=()=>{localStorage.setItem('dompetku_budget',$('budget').value);render()};
+render();
+</script></body></html>
